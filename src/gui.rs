@@ -303,7 +303,7 @@ impl App {
             text("Change only if verified against your installed ShaperBox version.").size(11).color(MUTED)
         ].spacing(9));
         let footer=row![text("Settings apply to the next import.").size(12).color(MUTED),Space::with_width(Length::Fill),action("Apply & close",true).width(Length::Fixed(160.0)).on_press(Message::Apply)].align_y(alignment::Vertical::Center);
-        shell(column![container(head).padding([0,0,12,0]),scrollable(column![mode,safety,advanced].spacing(12)).height(Length::Fill),footer].spacing(12).padding(22).height(Length::Fill))
+        shell(column![container(head).padding(iced::Padding { bottom: 12.0, ..iced::Padding::default() }),scrollable(column![mode,safety,advanced].spacing(12)).height(Length::Fill),footer].spacing(12).padding(22).height(Length::Fill))
     }
 }
 
