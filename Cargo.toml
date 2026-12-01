@@ -1,6 +1,7 @@
 [package]
 name = "shaperbox-importer-rust"
-version = "0.1.0"
+version = "0.2.0"
+default-run = "shaperbox-importer-rust"
 edition = "2021"
 
 [dependencies]
@@ -15,4 +16,8 @@ tempfile = "3"
 walkdir = "2"
 
 [target.'cfg(windows)'.dependencies]
+iced = { version = "=0.13.1", default-features = false, features = ["tiny-skia", "tokio", "fira-sans"] }
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 vst3-host = { git = "https://github.com/HelgeSverre/rust-vst3-host.git", default-features = false }

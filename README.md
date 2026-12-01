@@ -1,23 +1,33 @@
-# ShaperBox Importer Rust — experimental Windows port
+# ShaperBox Importer — native Windows GUI + CLI
 
 Based on [MatthisBD/shaperbox-importer-windows](https://github.com/MatthisBD/shaperbox-importer-windows), originally [PhillipAmend/shaperbox-importer](https://github.com/PhillipAmend/shaperbox-importer). Unofficial; not affiliated with Cableguys. Requires an installed and licensed ShaperBox 3. No Python or Pedalboard. The plugin is hosted by [rust-vst3-host](https://github.com/HelgeSverre/rust-vst3-host); this version uses its Git main revision until compilation and integration testing can establish a pinned compatible revision. Cargo will record the exact revision in Cargo.lock on first build; commit that file.
 
-**Status:** source prototype, not compiled or integration-tested in the generation environment (no Rust toolchain, Windows, or ShaperBox). The Windows host is experimental. Do not use on your only copy of a production library. Close all DAWs and other importers before use. The current database version 75 and queue format are inherited from upstream; verify they match your installed ShaperBox version.
+**Status:** the original CLI compiled successfully on Windows; the GUI and worker IPC are new and require Windows CI and an actual ShaperBox test. The Windows host is experimental. Do not use on your only copy of a production library. Close all DAWs and other importers before use. The current database version 75 and queue format are inherited from upstream; verify they match your installed ShaperBox version.
 
-## Windows (CMD)
+## Quick start (GUI)
+
+1. Download the Windows build from [Actions](https://github.com/4ntipublic/shaperbox-importer/actions) after a successful run.
+2. Extract the ZIP and double-click `shaperbox-importer-rust.exe`.
+3. Close your DAW, select your preset folder, and press **Import presets**. Subfolders are included.
+4. Open the gear menu to set the operation mode (import, dry run, probe), preset limit, plugin restart interval, backup, DAW override, database path, VST3 path, and schema version.
+5. Use **Stop** to cancel at the next safe boundary. Previously committed presets remain; start again to resume.
+
+No terminal or Python is required. Iced renders the interface using its software renderer. Importing runs in a separate native worker process using the same engine as the CLI; a hung VST3 call can still delay stopping. Settings are session-only.
+
+## Build and CLI (CMD)
 Install Rust with `winget install Rustlang.Rustup` and Visual Studio Build Tools with Desktop development with C++. Reopen CMD. In this project folder:
 
 ```cmd
 cargo test
-cargo build --release
+cargo build --release --bins
 ```
 
-If Cargo succeeds, the executable is `target\release\shaperbox-importer-rust.exe`. To scan, probe conversion, and test with a small batch:
+If Cargo succeeds, the GUI is `target\release\shaperbox-importer-rust.exe` and the CLI is `target\release\shaperbox-importer-cli.exe`. To scan, probe conversion, and test with a small batch:
 
 ```cmd
-target\release\shaperbox-importer-rust.exe "C:\path\to\presets" --dry-run
-target\release\shaperbox-importer-rust.exe "C:\path\to\presets" --probe
-target\release\shaperbox-importer-rust.exe "C:\path\to\presets" --limit 10
+target\release\shaperbox-importer-cli.exe "C:\path\to\presets" --dry-run
+target\release\shaperbox-importer-cli.exe "C:\path\to\presets" --probe
+target\release\shaperbox-importer-cli.exe "C:\path\to\presets" --limit 10
 ```
 
 Check the ten presets in ShaperBox's MY PRESETS and verify their settings/sound, then close the DAW before a full run. The probe doesn't write importer DB/CAS entries; the third-party plugin may still perform its own writes. No guarantee of plugin compatibility or speedup until measured.
