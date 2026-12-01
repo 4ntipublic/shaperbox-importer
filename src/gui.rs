@@ -187,6 +187,7 @@ impl App {
                                     Some(0)=>{
                                         if self.status.is_empty(){self.status="Complete".into();}
                                         if self.options.mode==Mode::Import {self.status=format!("Complete — {} presets imported",self.saved);}
+                                        else {self.done=self.total;}
                                     }
                                     Some(130)=>self.status="Cancelled — saved presets are kept".into(),
                                     Some(2) if self.failed>0=>self.status=format!("Complete with {} failed presets",self.failed),
@@ -242,7 +243,7 @@ impl App {
             row![chip("FXP"),chip("FST"),chip("VSTPRESET"),Space::with_width(Length::Fill),
                 text(if self.options.mode==Mode::Import {"RECURSIVE SCAN"}else{"PREVIEW MODE"}).size(11).color(MUTED)].spacing(8).align_y(alignment::Vertical::Center)
         ].spacing(12));
-        let label=if self.cancelling{"Stopping safely…"}else if running{"Importing…"}else if self.finished{"Import again"}else{match self.options.mode{Mode::Import=>"Import presets",Mode::DryRun=>"Preview presets",Mode::Probe=>"Test conversion"}};
+        let label=if self.cancelling{"Stopping safely…"}else if running{"Importing…"}else{match self.options.mode{Mode::Import=>if self.finished{"Import again"}else{"Import presets"},Mode::DryRun=>"Preview presets",Mode::Probe=>"Test conversion"}};
         let start=action(label,true).width(Length::Fill).on_press_maybe((!running && !self.folder.trim().is_empty()).then_some(Message::Start));
         let cancel=action("Stop",false).on_press_maybe((running && !self.cancelling).then_some(Message::Cancel));
         let fraction=if self.total==0{0.0}else{self.done as f32/self.total as f32};
@@ -301,7 +302,7 @@ impl App {
             text_input("75",&s.version).on_input(Message::Version).padding(10).width(Length::Fixed(140.0)),
             text("Change only if verified against your installed ShaperBox version.").size(11).color(MUTED)
         ].spacing(9));
-        let footer=row![text("Settings apply to the next import.").size(12).color(MUTED),Space::with_width(Length::Fill),action("Apply & close",true).on_press(Message::Apply)].align_y(alignment::Vertical::Center);
+        let footer=row![text("Settings apply to the next import.").size(12).color(MUTED),Space::with_width(Length::Fill),action("Apply & close",true).width(Length::Fixed(160.0)).on_press(Message::Apply)].align_y(alignment::Vertical::Center);
         shell(column![container(head).padding([0,0,12,0]),scrollable(column![mode,safety,advanced].spacing(12)).height(Length::Fill),footer].spacing(12).padding(22).height(Length::Fill))
     }
 }
@@ -321,7 +322,9 @@ fn panel<'a>(content:impl Into<Element<'a,Message>>)->iced::widget::Container<'a
     container(content).padding(15).width(Length::Fill).style(|_|surface(PANEL,10.0))
 }
 fn action<'a>(label:&'a str,primary:bool)->iced::widget::Button<'a,Message> {
-    button(text(label).size(14).font(bold()).align_x(alignment::Horizontal::Center).width(Length::Fill))
+    let label=text(label).size(14).font(bold()).align_x(alignment::Horizontal::Center);
+    let label=if primary{label.width(Length::Fill)}else{label.width(Length::Shrink)};
+    button(label)
         .padding([11,18]).style(move |_,status|{
             let disabled=status==button::Status::Disabled;
             let hovered=status==button::Status::Hovered;
